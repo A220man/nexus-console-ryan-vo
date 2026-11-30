@@ -82,6 +82,19 @@ async def update_company(company_id: int, company_in: CompanyUpdate, db: AsyncSe
 
     data = company_in.model_dump(exclude_unset=True)
 
+    # Check for duplicate domain if domain is being updated
+    if "domain" in data and data["domain"] != company.domain:
+        # Check if another company with this domain already exists
+        result = await db.execute(
+            select(Company).where(Company.domain == data["domain"])
+        )
+        existing = result.scalar_one_or_none()
+        if existing and existing.id != company_id:
+            raise HTTPException(
+                status_code=422,
+                detail="Company with this domain already exists",
+            )
+
     for field, value in data.items():
         setattr(company, field, value)
 

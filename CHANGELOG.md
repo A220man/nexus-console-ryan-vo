@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.8.1 — work-in-progress checkpoint
+
+### Fixed
+- Fixed `update_company` endpoint to check for duplicate domains before updating, consistent with `create_company` endpoint behavior. Now raises HTTP 422 with detail "Company with this domain already exists" when updating a company's domain to one that is already in use.
+
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
