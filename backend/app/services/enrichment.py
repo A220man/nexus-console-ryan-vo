@@ -436,7 +436,8 @@ class EnrichmentService:
         self._register_default_providers()
     
     def _register_default_providers(self):
-        self._providers[EnrichmentProvider.OFFLINE] = OfflineEnrichmentProvider()
+        if EnrichmentProvider.OFFLINE not in self._providers:
+            self._providers[EnrichmentProvider.OFFLINE] = OfflineEnrichmentProvider()
     
     def register_llm_provider(self, provider: EnrichmentProvider, api_key: str, base_url: Optional[str] = None, model: Optional[str] = None):
         """Register an LLM provider with configuration."""
