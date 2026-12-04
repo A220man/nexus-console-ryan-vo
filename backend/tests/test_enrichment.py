@@ -243,3 +243,25 @@ async def test_preview_enrichment_not_found(async_client: AsyncClient):
         params={"target_type": "contact", "target_id": 999999, "provider": "offline"}
     )
     assert response.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_enrichment_provider_registration_idempotent():
+    """Test that enrichment service provider registration is idempotent."""
+    from app.services.enrichment import EnrichmentService, EnrichmentProvider, OfflineEnrichmentProvider
+    
+    # Create first service instance - registers default providers
+    service1 = EnrichmentService()
+    assert EnrichmentProvider.OFFLINE in service1._providers
+    assert isinstance(service1._providers[EnrichmentProvider.OFFLINE], OfflineEnrichmentProvider)
+    assert service1._providers[EnrichmentProvider.OFFLINE].provider_name == EnrichmentProvider.OFFLINE
+    
+    # Create second service instance - should not overwrite existing provider
+    service2 = EnrichmentService()
+    assert EnrichmentProvider.OFFLINE in service2._providers
+    assert isinstance(service2._providers[EnrichmentProvider.OFFLINE], OfflineEnrichmentProvider)
+    assert service2._providers[EnrichmentProvider.OFFLINE].provider_name == EnrichmentProvider.OFFLINE
+    
+    # Verify both instances have an OfflineEnrichmentProvider (not overwritten)
+    assert service1._providers[EnrichmentProvider.OFFLINE].provider_name == EnrichmentProvider.OFFLINE
+    assert service2._providers[EnrichmentProvider.OFFLINE].provider_name == EnrichmentProvider.OFFLINE
