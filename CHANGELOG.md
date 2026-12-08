@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.10.1 — work-in-progress checkpoint
+
+### Fixed
+- Fixed `update_contact` endpoint to check for duplicate emails before updating, consistent with `update_company` endpoint behavior. Now raises HTTP 422 with detail "Contact with this email already exists" when updating a contact's email to one that is already in use.
+
 ## 1.10.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

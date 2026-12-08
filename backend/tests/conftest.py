@@ -31,7 +31,7 @@ async def override_get_db():
             await session.close()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 async def app():
     app = create_app()
     app.dependency_overrides[get_db] = override_get_db
