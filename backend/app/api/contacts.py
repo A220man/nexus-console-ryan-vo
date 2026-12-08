@@ -81,7 +81,22 @@ async def update_contact(contact_id: int, contact_in: ContactUpdate, db: AsyncSe
     if not contact:
         raise HTTPException(status_code=404, detail="Contact not found")
 
-    for field, value in contact_in.model_dump(exclude_unset=True, mode='python').items():
+    data = contact_in.model_dump(exclude_unset=True, mode='python')
+
+    # Check for duplicate email if email is being updated
+    if "email" in data and data["email"] != contact.email:
+        # Check if another contact with this email already exists
+        result = await db.execute(
+            select(Contact).where(Contact.email == data["email"])
+        )
+        existing = result.scalar_one_or_none()
+        if existing and existing.id != contact_id:
+            raise HTTPException(
+                status_code=422,
+                detail="Contact with this email already exists",
+            )
+
+    for field, value in data.items():
         setattr(contact, field, value)
 
     await db.commit()
@@ -97,3 +112,5 @@ async def delete_contact(contact_id: int, db: AsyncSession = Depends(get_db)):
 
     await db.delete(contact)
     await db.commit()
+
+
