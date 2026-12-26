@@ -129,3 +129,38 @@ async def test_contact_not_found(async_client: AsyncClient):
     assert response.status_code == 404
 
 
+
+
+
+@pytest.mark.asyncio
+async def test_contact_duplicate_email_on_update(async_client: AsyncClient):
+    """Test that updating a contact's email to one already used by another contact raises 422."""
+    contact_data = {
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john@example.com",
+        "phone": "+1-555-123-4567",
+        "title": "Software Engineer",
+        "company_id": None,
+    }
+    response1 = await async_client.post("/api/contacts", json=contact_data)
+    assert response1.status_code == 201
+    contact1_id = response1.json()["id"]
+    
+    contact_data2 = {
+        "first_name": "Jane",
+        "last_name": "Smith",
+        "email": "jane@example.com",
+        "phone": "+1-555-123-4567",
+        "title": "Designer",
+        "company_id": None,
+    }
+    response2 = await async_client.post("/api/contacts", json=contact_data2)
+    assert response2.status_code == 201
+    contact2_id = response2.json()["id"]
+    
+    # Try to update contact 1's email to contact 2's email
+    update_data = {"email": "jane@example.com"}
+    response = await async_client.patch(f"/api/contacts/{contact1_id}", json=update_data)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Contact with this email already exists"
