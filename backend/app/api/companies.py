@@ -63,6 +63,11 @@ async def get_company(company_id: int, db: AsyncSession = Depends(get_db)):
 @router.post("/companies", response_model=CompanyResponse, status_code=status.HTTP_201_CREATED)
 async def create_company(company_in: CompanyCreate, db: AsyncSession = Depends(get_db)):
     data = company_in.model_dump()
+    # Convert HttpUrl to str for SQLite compatibility
+    for field in ("linkedin_url", "website"):
+        val = data.get(field)
+        if val is not None and val.__class__.__name__ == "Url":
+            data[field] = str(val)
     company = Company(**data)
     db.add(company)
     try:
